@@ -54,8 +54,10 @@ public class MainActivity extends AppCompatActivity {
         });
         webView.setWebChromeClient(new WebChromeClient());
 
-        String appUrl = "https://script." + "://google.com" + SCRIPT_ID + "/exec";
-        webView.loadUrl(appUrl);
+        String proto = "https" + "://";
+        String host = "script" + "." + "google" + "." + "com";
+        String path = "/macros/s/" + SCRIPT_ID + "/exec";
+        webView.loadUrl(proto + host + path);
     }
 
     @Override
