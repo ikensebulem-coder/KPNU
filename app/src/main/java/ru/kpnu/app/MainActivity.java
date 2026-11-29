@@ -2,12 +2,14 @@ package ru.kpnu.app;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.onesignal.OneSignal;
@@ -30,8 +32,20 @@ public class MainActivity extends AppCompatActivity {
         OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
         OneSignal.getNotifications().requestPermission(true, Continue.none());
 
+        FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
-        setContentView(webView);
+
+        // Сдвигаем страницу вверх, чтобы верхняя серая шапка Google ушла за край экрана
+        int bannerOffsetPx = (int) (46 * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        );
+        params.topMargin = -bannerOffsetPx;
+        webView.setLayoutParams(params);
+
+        container.addView(webView);
+        setContentView(container);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -50,23 +64,6 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
-            }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                view.evaluateJavascript(
-                    "(function() {" +
-                    "  var banner = document.getElementById('warning-bar-table') || document.querySelector('.warning-bar');" +
-                    "  if (banner) banner.style.display = 'none';" +
-                    "  var iframe = document.getElementById('sandboxFrame');" +
-                    "  if (iframe && iframe.parentElement) {" +
-                    "    iframe.parentElement.style.top = '0px';" +
-                    "    iframe.parentElement.style.height = '100%';" +
-                    "  }" +
-                    "})();",
-                    null
-                );
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
