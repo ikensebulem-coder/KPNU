@@ -51,6 +51,23 @@ public class MainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                view.evaluateJavascript(
+                    "(function() {" +
+                    "  var banner = document.getElementById('warning-bar-table') || document.querySelector('.warning-bar');" +
+                    "  if (banner) banner.style.display = 'none';" +
+                    "  var iframe = document.getElementById('sandboxFrame');" +
+                    "  if (iframe && iframe.parentElement) {" +
+                    "    iframe.parentElement.style.top = '0px';" +
+                    "    iframe.parentElement.style.height = '100%';" +
+                    "  }" +
+                    "})();",
+                    null
+                );
+            }
         });
         webView.setWebChromeClient(new WebChromeClient());
 
