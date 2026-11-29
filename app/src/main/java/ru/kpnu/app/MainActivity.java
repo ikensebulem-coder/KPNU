@@ -36,7 +36,7 @@ public class MainActivity extends AppCompatActivity {
         webView = new WebView(this);
 
         // Сдвигаем страницу вверх, чтобы верхняя серая шапка Google ушла за край экрана
-        int bannerOffsetPx = (int) (46 * getResources().getDisplayMetrics().density);
+        int bannerOffsetPx = (int) (88 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
