@@ -10,11 +10,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.onesignal.OneSignal;
 import com.onesignal.debug.LogLevel;
 import com.onesignal.Continue;
+import com.onesignal.notifications.INotificationClickEvent;
+import com.onesignal.notifications.INotificationClickListener;
+import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -22,6 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
 
     private WebView webView;
+    private boolean isPageLoaded = false;
+    private String pendingTargetId = null;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -31,6 +37,20 @@ public class MainActivity extends AppCompatActivity {
         OneSignal.getDebug().setLogLevel(LogLevel.WARN);
         OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
         OneSignal.getNotifications().requestPermission(true, Continue.none());
+
+        // Обработка нажатия на push-уведомление OneSignal
+        OneSignal.getNotifications().addClickListener(new INotificationClickListener() {
+            @Override
+            public void onClick(@NonNull INotificationClickEvent event) {
+                JSONObject data = event.getNotification().getAdditionalData();
+                if (data != null && data.has("participantId")) {
+                    String targetId = data.optString("participantId", "");
+                    if (!targetId.isEmpty()) {
+                        runOnUiThread(() -> navigateToParticipant(targetId));
+                    }
+                }
+            }
+        });
 
         FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
@@ -65,13 +85,40 @@ public class MainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                isPageLoaded = true;
+                if (pendingTargetId != null) {
+                    String target = pendingTargetId;
+                    pendingTargetId = null;
+                    webView.evaluateJavascript("if(typeof scrollToParticipant === 'function') scrollToParticipant('" + target + "');", null);
+                }
+            }
         });
         webView.setWebChromeClient(new WebChromeClient());
 
+        webView.loadUrl(getBaseScriptUrl());
+    }
+
+    private String getBaseScriptUrl() {
         String proto = "https" + "://";
         String host = "script" + "." + "google" + "." + "com";
         String path = "/macros/s/" + SCRIPT_ID + "/exec";
-        webView.loadUrl(proto + host + path);
+        return proto + host + path;
+    }
+
+    private void navigateToParticipant(String targetId) {
+        if (webView == null) return;
+        if (isPageLoaded) {
+            // Если таблица уже открыта — сразу прокручиваем без перезагрузки
+            webView.evaluateJavascript("if(typeof scrollToParticipant === 'function') scrollToParticipant('" + targetId + "');", null);
+        } else {
+            // Если приложение только запускается — запоминаем цель и открываем с параметром
+            pendingTargetId = targetId;
+            webView.loadUrl(getBaseScriptUrl() + "?target=" + targetId);
+        }
     }
 
     @Override
