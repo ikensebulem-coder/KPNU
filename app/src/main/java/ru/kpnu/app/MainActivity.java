@@ -13,14 +13,11 @@ import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.onesignal.OneSignal;
-import com.onesignal.debug.LogLevel;
 import com.onesignal.Continue;
 
 public class MainActivity extends AppCompatActivity {
 
-    private static final String ONESIGNAL_APP_ID = "2270e4e1-87ec-45af-aa3c-ab0f161f2af3";
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
-
     private WebView webView;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -28,8 +25,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        OneSignal.getDebug().setLogLevel(LogLevel.WARN);
-        OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
         OneSignal.getNotifications().requestPermission(true, Continue.none());
 
         FrameLayout container = new FrameLayout(this);
