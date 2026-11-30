@@ -26,8 +26,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
 
     private WebView webView;
-    private boolean isPageLoaded = false;
-    private String pendingTargetId = null;
+    private boolean openedFromPush = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -45,7 +44,12 @@ public class MainActivity extends AppCompatActivity {
                 if (data != null && data.has("participantId")) {
                     String targetId = data.optString("participantId", "");
                     if (!targetId.isEmpty()) {
-                        runOnUiThread(() -> navigateToParticipant(targetId));
+                        openedFromPush = true;
+                        runOnUiThread(() -> {
+                            if (webView != null) {
+                                webView.loadUrl(getBaseScriptUrl() + "?target=" + targetId);
+                            }
+                        });
                     }
                 }
             }
@@ -83,21 +87,12 @@ public class MainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
             }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                isPageLoaded = true;
-                if (pendingTargetId != null) {
-                    String target = pendingTargetId;
-                    pendingTargetId = null;
-                    webView.evaluateJavascript("if(typeof scrollToParticipant === 'function') scrollToParticipant('" + target + "');", null);
-                }
-            }
         });
         webView.setWebChromeClient(new WebChromeClient());
 
-        webView.loadUrl(getBaseScriptUrl());
+        if (!openedFromPush) {
+            webView.loadUrl(getBaseScriptUrl());
+        }
     }
 
     private String getBaseScriptUrl() {
@@ -105,16 +100,6 @@ public class MainActivity extends AppCompatActivity {
         String host = "script" + "." + "google" + "." + "com";
         String path = "/macros/s/" + SCRIPT_ID + "/exec";
         return proto + host + path;
-    }
-
-    private void navigateToParticipant(String targetId) {
-        if (webView == null) return;
-        if (isPageLoaded) {
-            webView.evaluateJavascript("if(typeof scrollToParticipant === 'function') scrollToParticipant('" + targetId + "');", null);
-        } else {
-            pendingTargetId = targetId;
-            webView.loadUrl(getBaseScriptUrl() + "?target=" + targetId);
-        }
     }
 
     @Override
