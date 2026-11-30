@@ -1,6 +1,7 @@
 package ru.kpnu.app;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
@@ -10,11 +11,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.onesignal.OneSignal;
 import com.onesignal.debug.LogLevel;
 import com.onesignal.Continue;
+import com.onesignal.notifications.INotificationClickEvent;
+import com.onesignal.notifications.INotificationClickListener;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -22,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
 
     private WebView webView;
+    private static boolean clickListenerAdded = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -31,6 +36,18 @@ public class MainActivity extends AppCompatActivity {
         OneSignal.getDebug().setLogLevel(LogLevel.WARN);
         OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
         OneSignal.getNotifications().requestPermission(true, Continue.none());
+
+        if (!clickListenerAdded) {
+            clickListenerAdded = true;
+            OneSignal.getNotifications().addClickListener(new INotificationClickListener() {
+                @Override
+                public void onClick(@NonNull INotificationClickEvent event) {
+                    Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    getApplicationContext().startActivity(intent);
+                }
+            });
+        }
 
         FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
