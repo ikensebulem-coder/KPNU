@@ -17,6 +17,7 @@ import com.onesignal.Continue;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String ONESIGNAL_APP_ID = "2270e4e1-87ec-45af-aa3c-ab0f161f2af3";
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
     private WebView webView;
 
@@ -25,7 +26,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        OneSignal.getNotifications().requestPermission(true, Continue.none());
+        OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
+        OneSignal.getNotifications().requestPermission(true, Continue.with(r -> {
+            OneSignal.getUser().getPushSubscription().optIn();
+        }));
+        OneSignal.getUser().getPushSubscription().optIn();
 
         FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
