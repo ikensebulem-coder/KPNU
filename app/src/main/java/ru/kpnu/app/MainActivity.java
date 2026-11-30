@@ -38,7 +38,6 @@ public class MainActivity extends AppCompatActivity {
         OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
         OneSignal.getNotifications().requestPermission(true, Continue.none());
 
-        // Обработка нажатия на push-уведомление OneSignal
         OneSignal.getNotifications().addClickListener(new INotificationClickListener() {
             @Override
             public void onClick(@NonNull INotificationClickEvent event) {
@@ -55,7 +54,6 @@ public class MainActivity extends AppCompatActivity {
         FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
 
-        // Сдвигаем страницу вверх, чтобы верхняя серая шапка Google ушла за край экрана
         int bannerOffsetPx = (int) (88 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -112,10 +110,8 @@ public class MainActivity extends AppCompatActivity {
     private void navigateToParticipant(String targetId) {
         if (webView == null) return;
         if (isPageLoaded) {
-            // Если таблица уже открыта — сразу прокручиваем без перезагрузки
             webView.evaluateJavascript("if(typeof scrollToParticipant === 'function') scrollToParticipant('" + targetId + "');", null);
         } else {
-            // Если приложение только запускается — запоминаем цель и открываем с параметром
             pendingTargetId = targetId;
             webView.loadUrl(getBaseScriptUrl() + "?target=" + targetId);
         }
