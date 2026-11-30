@@ -3,7 +3,7 @@
     <!ENTITY ns "http://schemas.">
     <!ENTITY dom "android.com">
     <!ENTITY path "/apk/res/android">
-]>000
+]>
 <manifest xmlns:android="&ns;&dom;&path;">
 
     <uses-permission android:name="android.permission.INTERNET" />
