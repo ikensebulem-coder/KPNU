@@ -26,7 +26,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
 
     private WebView webView;
-    private boolean openedFromPush = false;
+    private static String pendingTarget = null;
+    private static boolean listenerRegistered = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -36,24 +37,6 @@ public class MainActivity extends AppCompatActivity {
         OneSignal.getDebug().setLogLevel(LogLevel.WARN);
         OneSignal.initWithContext(this, ONESIGNAL_APP_ID);
         OneSignal.getNotifications().requestPermission(true, Continue.none());
-
-        OneSignal.getNotifications().addClickListener(new INotificationClickListener() {
-            @Override
-            public void onClick(@NonNull INotificationClickEvent event) {
-                JSONObject data = event.getNotification().getAdditionalData();
-                if (data != null && data.has("participantId")) {
-                    String targetId = data.optString("participantId", "");
-                    if (!targetId.isEmpty()) {
-                        openedFromPush = true;
-                        runOnUiThread(() -> {
-                            if (webView != null) {
-                                webView.loadUrl(getBaseScriptUrl() + "?target=" + targetId);
-                            }
-                        });
-                    }
-                }
-            }
-        });
 
         FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
@@ -90,7 +73,33 @@ public class MainActivity extends AppCompatActivity {
         });
         webView.setWebChromeClient(new WebChromeClient());
 
-        if (!openedFromPush) {
+        if (!listenerRegistered) {
+            listenerRegistered = true;
+            OneSignal.getNotifications().addClickListener(new INotificationClickListener() {
+                @Override
+                public void onClick(@NonNull INotificationClickEvent event) {
+                    JSONObject data = event.getNotification().getAdditionalData();
+                    if (data != null) {
+                        String id = data.optString("participantId", "");
+                        if (!id.isEmpty()) {
+                            pendingTarget = id;
+                            runOnUiThread(() -> {
+                                if (webView != null) {
+                                    webView.loadUrl(getBaseScriptUrl() + "?target=" + id);
+                                    pendingTarget = null;
+                                }
+                            });
+                        }
+                    }
+                }
+            });
+        }
+
+        if (pendingTarget != null) {
+            String url = getBaseScriptUrl() + "?target=" + pendingTarget;
+            pendingTarget = null;
+            webView.loadUrl(url);
+        } else {
             webView.loadUrl(getBaseScriptUrl());
         }
     }
