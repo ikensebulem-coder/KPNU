@@ -10,15 +10,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.onesignal.OneSignal;
 import com.onesignal.debug.LogLevel;
 import com.onesignal.Continue;
-import com.onesignal.notifications.INotificationClickEvent;
-import com.onesignal.notifications.INotificationClickListener;
-import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -26,8 +22,6 @@ public class MainActivity extends AppCompatActivity {
     private static final String SCRIPT_ID = "AKfycbwxg9bvrKbaCvbmOQe7MjGah90G4RIad5D53uqfzYtOWUKsAZNK5QIefkBs6lroAoFs";
 
     private WebView webView;
-    private static String pendingTarget = null;
-    private static boolean listenerRegistered = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -73,35 +67,7 @@ public class MainActivity extends AppCompatActivity {
         });
         webView.setWebChromeClient(new WebChromeClient());
 
-        if (!listenerRegistered) {
-            listenerRegistered = true;
-            OneSignal.getNotifications().addClickListener(new INotificationClickListener() {
-                @Override
-                public void onClick(@NonNull INotificationClickEvent event) {
-                    JSONObject data = event.getNotification().getAdditionalData();
-                    if (data != null) {
-                        String id = data.optString("participantId", "");
-                        if (!id.isEmpty()) {
-                            pendingTarget = id;
-                            runOnUiThread(() -> {
-                                if (webView != null) {
-                                    webView.loadUrl(getBaseScriptUrl() + "?target=" + id);
-                                    pendingTarget = null;
-                                }
-                            });
-                        }
-                    }
-                }
-            });
-        }
-
-        if (pendingTarget != null) {
-            String url = getBaseScriptUrl() + "?target=" + pendingTarget;
-            pendingTarget = null;
-            webView.loadUrl(url);
-        } else {
-            webView.loadUrl(getBaseScriptUrl());
-        }
+        webView.loadUrl(getBaseScriptUrl());
     }
 
     private String getBaseScriptUrl() {
