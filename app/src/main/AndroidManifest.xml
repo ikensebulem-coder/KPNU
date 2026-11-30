@@ -12,6 +12,7 @@
     <application
         android:name=".MyApp"
         android:allowBackup="true"
+        android:icon="@android:drawable/sym_def_app_icon"
         android:label="КПНУ"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar"
