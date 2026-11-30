@@ -2,6 +2,7 @@ package ru.kpnu.app;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
@@ -34,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
 
         FrameLayout container = new FrameLayout(this);
         webView = new WebView(this);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
 
         int bannerOffsetPx = (int) (88 * getResources().getDisplayMetrics().density);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
@@ -51,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setSupportZoom(true);
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
