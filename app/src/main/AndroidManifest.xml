@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
+<!DOCTYPE manifest [
+    <!ENTITY ns "http://schemas.">
+    <!ENTITY dom "android.com">
+    <!ENTITY path "/apk/res/android">
+]>
+<manifest xmlns:android="&ns;&dom;&path;">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
